@@ -9,6 +9,9 @@ import os
 
 np.random.seed(42)
 
+# Cap the follower/following ratio to avoid extreme outliers skewing the model.
+MAX_FOLLOWER_RATIO = 100
+
 def generate_real_profiles(n=1000):
     data = []
     for _ in range(n):
@@ -20,7 +23,7 @@ def generate_real_profiles(n=1000):
         username_len = np.random.randint(4, 20)
         digit_count = np.random.randint(0, 3)
         bio_len = np.random.randint(20, 150)
-        ratio = min(followers / max(following, 1), 100)
+        ratio = min(followers / max(following, 1), MAX_FOLLOWER_RATIO)
         data.append([followers, following, posts, has_pic, is_private,
                      username_len, digit_count, bio_len, ratio, 0])
     return data
@@ -36,7 +39,7 @@ def generate_fake_profiles(n=1000):
         username_len = np.random.randint(10, 30)
         digit_count = np.random.randint(3, 15)
         bio_len = np.random.randint(0, 30)
-        ratio = min(followers / max(following, 1), 100)
+        ratio = min(followers / max(following, 1), MAX_FOLLOWER_RATIO)
         data.append([followers, following, posts, has_pic, is_private,
                      username_len, digit_count, bio_len, ratio, 1])
     return data

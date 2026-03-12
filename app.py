@@ -1,12 +1,15 @@
 from flask import Flask, render_template, request, jsonify
 import pickle
 import numpy as np
+import pandas as pd
 import os
 
 app = Flask(__name__)
 
 MODEL_PATH = 'model/fake_detector.pkl'
 SCALER_PATH = 'model/scaler.pkl'
+# Must match the cap used during training in train_model.py
+MAX_FOLLOWER_RATIO = 100
 
 model = None
 scaler = None
@@ -94,11 +97,16 @@ def analyze():
         except (ValueError, TypeError) as e:
             return render_template('index.html', error=f"Invalid input: {str(e)}")
 
-    ratio = min(followers / max(following, 1), 100)
-    features = np.array([[
+    ratio = min(followers / max(following, 1), MAX_FOLLOWER_RATIO)
+    feature_columns = [
+        'follower_count', 'following_count', 'post_count', 'has_profile_pic',
+        'is_private', 'username_length', 'username_digit_count', 'bio_length',
+        'follower_following_ratio'
+    ]
+    features = pd.DataFrame([[
         followers, following, posts, has_pic, is_private,
         username_length, digit_count, bio_length, ratio
-    ]])
+    ]], columns=feature_columns)
 
     features_scaled = scaler.transform(features)
     prediction = model.predict(features_scaled)[0]
