@@ -47,6 +47,8 @@ def analyze():
             followers = profile.followers
             following = profile.followees
             posts = profile.mediacount
+            # Heuristic: Instagram's default avatar URLs contain 'avatar' or '44884218_373949863';
+            # this may need updating if Instagram changes their CDN URL patterns.
             has_pic = 1 if (profile.profile_pic_url and 'avatar' not in profile.profile_pic_url) else 0
             is_private = 1 if profile.is_private else 0
             bio = profile.biography or ''
@@ -116,4 +118,5 @@ def analyze():
     )
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+    app.run(debug=debug)

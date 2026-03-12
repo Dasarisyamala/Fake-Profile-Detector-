@@ -33,7 +33,7 @@ if (typeof Chart !== 'undefined' && typeof followers !== 'undefined') {
             data: {
                 labels: ['Followers', 'Following', 'Posts'],
                 datasets: [{
-                    data: [followers || 1, following || 1, posts || 1],
+                    data: [followers, following, posts],
                     backgroundColor: [
                         'rgba(131, 58, 180, 0.8)',
                         'rgba(253, 29, 29, 0.8)',
