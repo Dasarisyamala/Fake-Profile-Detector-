@@ -23,7 +23,7 @@
         <!-- Profile Summary Card -->
         <div class="card profile-summary">
             <div class="profile-info">
-                <div class="profile-avatar">{{ username[0].upper() if username else '?' }}</div>
+                <div class="profile-avatar">{{ username[0].upper() if username and username|length > 0 else '?' }}</div>
                 <div class="profile-details">
                     <h2>@{{ username }}</h2>
                     <p class="profile-sub">Instagram Profile Analysis</p>

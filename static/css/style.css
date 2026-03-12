@@ -324,7 +324,13 @@ body {
 .metric-card.highlight { border-width: 2px; }
 .metric-card.highlight.fake { border-color: var(--red); background: rgba(255,71,87,0.08); }
 .metric-card.highlight.real { border-color: var(--green); background: rgba(0,212,170,0.08); }
-.metric-label { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.metric-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
 .metric-value { font-size: 1.75rem; font-weight: 700; }
 
 /* STATS ROW */
