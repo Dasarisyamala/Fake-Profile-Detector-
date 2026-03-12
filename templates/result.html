@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result - {{ username }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="result-page">
+    <header class="result-header">
+        <div class="header-content">
+            <a href="/" class="back-btn">← Back</a>
+            <div class="header-title">
+                <span class="logo-icon-sm">📸</span>
+                <span>Fake Profile Detector</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Profile Summary Card -->
+        <div class="card profile-summary">
+            <div class="profile-info">
+                <div class="profile-avatar">{{ username[0].upper() }}</div>
+                <div class="profile-details">
+                    <h2>@{{ username }}</h2>
+                    <p class="profile-sub">Instagram Profile Analysis</p>
+                </div>
+            </div>
+            <div class="trust-badge {% if trust_score > 70 %}badge-safe{% elif trust_score > 40 %}badge-warn{% else %}badge-danger{% endif %}">
+                <div class="badge-label">Trust Score</div>
+                <div class="badge-value">{{ trust_score }}%</div>
+            </div>
+        </div>
+
+        <!-- Key Metrics Row -->
+        <div class="metrics-row">
+            <div class="metric-card">
+                <div class="metric-label">Followers</div>
+                <div class="metric-value">{{ "{:,}".format(followers) }}</div>
+            </div>
+            <div class="metric-card highlight {% if is_fake %}fake{% else %}real{% endif %}">
+                <div class="metric-label">Fake Probability</div>
+                <div class="metric-value">{{ fake_probability }}%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Following</div>
+                <div class="metric-value">{{ "{:,}".format(following) }}</div>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <span class="stat-icon">👥</span>
+                <div>
+                    <div class="stat-label">Total Posts</div>
+                    <div class="stat-value">{{ posts }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🔒</span>
+                <div>
+                    <div class="stat-label">Account Type</div>
+                    <div class="stat-value">{{ "Private" if profile_data.is_private else "Public" }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🖼️</span>
+                <div>
+                    <div class="stat-label">Profile Picture</div>
+                    <div class="stat-value">{{ "Yes" if profile_data.has_profile_pic else "No" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+            <div class="card chart-card">
+                <h3 class="chart-title">Account Metrics Distribution</h3>
+                <div class="chart-wrapper">
+                    <canvas id="metricsChart"></canvas>
+                </div>
+            </div>
+            <div class="card chart-card">
+                <h3 class="chart-title">Trust Analysis</h3>
+                <div class="chart-wrapper">
+                    <canvas id="trustChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verdict -->
+        <div class="card verdict-card {% if is_fake %}verdict-fake{% else %}verdict-real{% endif %}">
+            <div class="verdict-icon">{{ "🚨" if is_fake else "✅" }}</div>
+            <div class="verdict-content">
+                <h2 class="verdict-title">{{ "LIKELY FAKE" if is_fake else "LIKELY REAL" }}</h2>
+                <p class="verdict-desc">
+                    {% if is_fake %}
+                    This profile shows strong indicators of being a fake or bot account.
+                    The AI model detected suspicious patterns in the follower/following ratio,
+                    posting behavior, and account characteristics. Trust score: {{ trust_score }}%.
+                    {% else %}
+                    This profile appears to be authentic based on the analyzed data points.
+                    The account shows natural engagement patterns and genuine account characteristics.
+                    Trust score: {{ trust_score }}%.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const followers = {{ followers }};
+        const following = {{ following }};
+        const posts = {{ posts }};
+        const trustScore = {{ trust_score }};
+        const fakeProb = {{ fake_probability }};
+        const isFake = {{ 'true' if is_fake else 'false' }};
+    </script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

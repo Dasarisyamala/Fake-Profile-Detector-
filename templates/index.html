@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Profile Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="hero-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo-icon">📸</div>
+                <div>
+                    <h1>Fake Profile Detector</h1>
+                    <p class="subtitle">AI-powered Instagram profile authenticity analysis</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        {% if error %}
+        <div class="alert alert-error">
+            <span>⚠️</span> {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- Tab Switcher -->
+        <div class="card">
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="switchTab('username')" id="tab-username">
+                        🔍 Search by Username
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('manual')" id="tab-manual">
+                        ✏️ Manual Input
+                    </button>
+                </div>
+
+                <!-- Username Tab -->
+                <div class="tab-content active" id="content-username">
+                    <form action="/analyze" method="POST" onsubmit="showLoading()">
+                        <input type="hidden" name="use_manual" value="false">
+                        <div class="input-group">
+                            <div class="input-wrapper">
+                                <span class="input-prefix">@</span>
+                                <input type="text" name="username" class="input-field with-prefix"
+                                       placeholder="instagram_username" id="username-input">
+                            </div>
+                            <button type="submit" class="btn-analyze">
+                                <span class="btn-text">Analyze Profile</span>
+                                <span class="btn-icon">→</span>
+                            </button>
+                        </div>
+                        <p class="hint">Enter an Instagram username to fetch and analyze their profile data</p>
+                    </form>
+                </div>
+
+                <!-- Manual Input Tab -->
+                <div class="tab-content" id="content-manual">
+                    <form action="/analyze" method="POST" onsubmit="showLoading()">
+                        <input type="hidden" name="use_manual" value="true">
+                        <div class="manual-grid">
+                            <div class="form-group">
+                                <label>Followers</label>
+                                <input type="number" name="manual_followers" class="input-field"
+                                       placeholder="e.g. 1500" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Following</label>
+                                <input type="number" name="manual_following" class="input-field"
+                                       placeholder="e.g. 500" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Posts</label>
+                                <input type="number" name="manual_posts" class="input-field"
+                                       placeholder="e.g. 42" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Bio Length (chars)</label>
+                                <input type="number" name="manual_bio_length" class="input-field"
+                                       placeholder="e.g. 80" min="0" max="150" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Username Length: <span id="ulen-val">10</span></label>
+                                <input type="range" name="manual_username_length" class="slider"
+                                       min="1" max="30" value="10"
+                                       oninput="document.getElementById('ulen-val').textContent=this.value">
+                            </div>
+                            <div class="form-group">
+                                <label>Digits in Username: <span id="dcount-val">0</span></label>
+                                <input type="range" name="manual_digit_count" class="slider"
+                                       min="0" max="15" value="0"
+                                       oninput="document.getElementById('dcount-val').textContent=this.value">
+                            </div>
+                            <div class="form-group checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="manual_has_pic" checked>
+                                    <span class="checkmark"></span>
+                                    Has Profile Picture
+                                </label>
+                            </div>
+                            <div class="form-group checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="manual_is_private">
+                                    <span class="checkmark"></span>
+                                    Private Account
+                                </label>
+                            </div>
+                        </div>
+                        <div class="manual-username">
+                            <div class="form-group">
+                                <label>Username (optional, for display)</label>
+                                <input type="text" name="username" class="input-field"
+                                       placeholder="Display name only">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-analyze full-width">
+                            <span class="btn-text">Analyze Profile</span>
+                            <span class="btn-icon">→</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>AI-Powered</h3>
+                <p>Random Forest ML model trained on thousands of profiles</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>9 Data Points</h3>
+                <p>Analyzes followers, posts, username patterns, and more</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Results</h3>
+                <p>Get authenticity score in seconds with visual insights</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-card">
+            <div class="spinner"></div>
+            <p>Analyzing profile...</p>
+            <p class="loading-sub">Running AI analysis</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
