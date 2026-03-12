@@ -3,14 +3,42 @@ import pickle
 
 import pandas as pd
 from flask import Flask, render_template, request
+from sklearn.ensemble import RandomForestClassifier
 
 from instagram_data import get_profile
 
 app = Flask(__name__)
 
-MODEL_PATH = os.path.join(os.path.dirname(__file__), "model.pkl")
-with open(MODEL_PATH, "rb") as f:
-    model = pickle.load(f)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "model.pkl")
+
+
+def _load_or_train_model():
+    """Load model.pkl if it exists and is compatible, otherwise retrain."""
+    try:
+        with open(MODEL_PATH, "rb") as f:
+            return pickle.load(f)
+    except Exception:
+        pass
+
+    # Train a fresh model from dataset.csv
+    df = pd.read_csv(os.path.join(BASE_DIR, "dataset.csv"))
+    X = df[["followers", "following", "posts"]]
+    y = df["label"]
+    m = RandomForestClassifier(n_estimators=100, random_state=42)
+    m.fit(X, y)
+
+    # Try to save (will fail on read-only FS like Vercel, that's fine)
+    try:
+        with open(MODEL_PATH, "wb") as f:
+            pickle.dump(m, f)
+    except OSError:
+        pass
+
+    return m
+
+
+model = _load_or_train_model()
 
 
 def _analyze(username, followers, following, posts, bio, profile_pic):
