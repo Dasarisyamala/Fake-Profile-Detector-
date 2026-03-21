@@ -6,6 +6,7 @@ from flask import Flask, render_template, request
 from sklearn.ensemble import RandomForestClassifier
 
 from instagram_data import get_profile
+from train_model import load_available_datasets
 
 app = Flask(__name__)
 
@@ -21,8 +22,8 @@ def _load_or_train_model():
     except Exception:
         pass
 
-    # Train a fresh model from dataset.csv
-    df = pd.read_csv(os.path.join(BASE_DIR, "dataset.csv"))
+    # Train a fresh model from all available datasets
+    df, _ = load_available_datasets()
     X = df[["followers", "following", "posts"]]
     y = df["label"]
     m = RandomForestClassifier(n_estimators=100, random_state=42)
@@ -85,7 +86,9 @@ def home():
 
 @app.route("/predict", methods=["POST"])
 def predict():
-    mode = request.form.get("mode", "manual")
+    mode = request.form.get("mode")
+    if not mode:
+        mode = "instagram" if request.form.get("username") else "manual"
 
     if mode == "instagram":
         username = request.form.get("username", "").strip()
